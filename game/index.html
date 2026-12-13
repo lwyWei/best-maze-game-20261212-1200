@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Labyrinth — a timed maze game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="maze-game-shell">
+  <header id="hud-bar">
+    <div id="hud-title">🏮 Lantern Labyrinth</div>
+    <div class="hud-stat" id="hud-level"><span class="hud-label">LEVEL</span><span class="hud-value" id="hud-level-value">1</span></div>
+    <div class="hud-stat" id="hud-timer"><span class="hud-label">⏱ TIME</span><span class="hud-value" id="hud-timer-value">0:00.0</span></div>
+    <div class="hud-stat" id="hud-moves"><span class="hud-label">👣 MOVES</span><span class="hud-value" id="hud-moves-value">0</span></div>
+    <div class="hud-stat" id="hud-keys"><span class="hud-label">⭐ KEYS</span><span class="hud-value" id="hud-keys-value">0/1</span></div>
+    <div class="hud-stat" id="hud-oil"><span class="hud-label">🪔 OIL</span><span id="hud-oil-track"><span id="hud-oil-fill"></span></span></div>
+    <div class="hud-stat" id="hud-par"><span class="hud-label">PAR</span><span class="hud-value" id="hud-par-value">0:45</span></div>
+  </header>
+
+  <section id="maze-and-map-row">
+    <div id="maze-stage">
+      <canvas id="maze-canvas" width="820" height="600"></canvas>
+      <div id="maze-message" hidden></div>
+
+      <div id="title-screen" class="overlay-screen">
+        <h1 id="game-title">Lantern Labyrinth</h1>
+        <p id="game-subtitle">Carry your lantern through the dark maze.<br>
+        Find every <b class="gold">⭐ star key</b>, then escape through the <b class="gold">golden exit door</b>.</p>
+        <div id="title-how-to-play">
+          <div>⌨️ <b>WASD / Arrow keys</b> — walk the corridors</div>
+          <div>🖱️ <b>Click a corridor</b> — walk there automatically</div>
+          <div>🗺️ Your <b>map fills in</b> as you explore — the exit is marked ★</div>
+          <div>⏱️ Every run is <b>timed and counted</b> — beat par for 3 stars</div>
+          <div>🪔 Lantern oil drains as you go — grab flasks to see farther</div>
+        </div>
+        <div id="difficulty-row">
+          <button class="difficulty-button" data-difficulty="easy">🌱 Easy</button>
+          <button class="difficulty-button selected" data-difficulty="normal">🏮 Normal</button>
+          <button class="difficulty-button" data-difficulty="hard">🌑 Hard</button>
+        </div>
+        <button id="start-button">▶ Start Level 1</button>
+        <p id="title-best-line"></p>
+      </div>
+
+      <div id="win-screen" class="overlay-screen" hidden>
+        <h1 id="win-title">🚪 You Escaped!</h1>
+        <div id="win-stars">★★★</div>
+        <div id="win-stats">
+          <div class="win-stat"><span>⏱ Time</span><b id="win-time">0:00.0</b></div>
+          <div class="win-stat"><span>👣 Moves</span><b id="win-moves">0</b></div>
+          <div class="win-stat"><span>🗺️ Map explored</span><b id="win-explored">0%</b></div>
+          <div class="win-stat"><span>🏆 Score</span><b id="win-score">0</b></div>
+        </div>
+        <p id="win-next-line">The next maze is bigger, darker, and holds more keys…</p>
+        <div id="win-buttons">
+          <button id="next-level-button">▶ Next Level</button>
+          <button id="restart-level-button">↻ Replay Level</button>
+        </div>
+      </div>
+    </div>
+
+    <aside id="map-panel">
+      <h2 id="map-heading">🗺️ Explored Map</h2>
+      <canvas id="minimap-canvas" width="300" height="300"></canvas>
+      <div id="map-legend">
+        <div><span class="legend-dot legend-player"></span> You</div>
+        <div><span class="legend-star">★</span> Golden exit</div>
+        <div><span class="legend-key">⭐</span> Star key</div>
+        <div><span class="legend-flask">🪔</span> Oil flask</div>
+      </div>
+      <div id="map-progress-line">Map explored: <b id="map-progress-value">0%</b></div>
+      <div id="controls-help">
+        <h3>Controls</h3>
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> move</div>
+        <div>🖱️ Click corridor — auto-walk</div>
+        <div><kbd>R</kbd> restart level · <kbd>M</kbd> mute</div>
+        <div><kbd>Enter</kbd> start / next level</div>
+      </div>
+      <div id="objective-box">
+        <h3>Objective</h3>
+        <p id="objective-text">Find the star key, then reach the golden exit door.</p>
+      </div>
+    </aside>
+  </section>
+</main>
+<script type="module" src="src/game-main.js"></script>
+</body>
+</html>

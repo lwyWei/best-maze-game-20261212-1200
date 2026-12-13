@@ -1,0 +1,289 @@
+/* Lantern Labyrinth — page layout, HUD bar, map panel and overlay screens. */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(1200px 700px at 50% -10%, #2b2350 0%, #141126 55%, #0a0818 100%);
+  color: #f3ead2;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  display: flex;
+  justify-content: center;
+  padding: 14px 10px 20px;
+}
+
+#maze-game-shell { width: 1180px; max-width: 98vw; }
+
+/* ---- HUD bar: level, timer, moves, keys, oil, par ---- */
+#hud-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(180deg, #241d47, #1a1536);
+  border: 2px solid #4a3f7d;
+  border-radius: 14px;
+  padding: 8px 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+#hud-title { font-size: 22px; font-weight: 800; letter-spacing: 0.4px; color: #ffd97a; white-space: nowrap; }
+
+.hud-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid #453a75;
+  border-radius: 10px;
+  padding: 3px 14px 5px;
+  min-width: 92px;
+}
+
+.hud-label { font-size: 11px; font-weight: 700; letter-spacing: 1.6px; color: #b7a8e8; }
+.hud-value { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff6dd; }
+#hud-timer-value { color: #8ef0c8; }
+#hud-moves-value { color: #9fd0ff; }
+#hud-keys-value { color: #ffd97a; }
+
+#hud-oil-track {
+  display: block;
+  width: 86px;
+  height: 12px;
+  margin-top: 5px;
+  background: #120e2a;
+  border: 1px solid #453a75;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+#hud-oil-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff9d3c, #ffd97a);
+  transition: width 0.25s linear;
+}
+
+#hud-oil-fill.low-oil { background: linear-gradient(90deg, #e64545, #ff9d3c); }
+
+/* ---- maze stage + map panel row ---- */
+#maze-and-map-row { display: flex; gap: 14px; align-items: stretch; }
+
+#maze-stage {
+  position: relative;
+  flex: 0 0 auto;
+  border: 2px solid #4a3f7d;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.55);
+  background: #0d0a20;
+}
+
+#maze-canvas { display: block; cursor: pointer; }
+
+#map-panel {
+  flex: 1 1 auto;
+  background: linear-gradient(180deg, #201a42, #171233);
+  border: 2px solid #4a3f7d;
+  border-radius: 14px;
+  padding: 12px 16px;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
+}
+
+#map-heading { margin: 0 0 8px; font-size: 19px; color: #ffd97a; }
+
+#minimap-canvas {
+  display: block;
+  width: 100%;
+  background: #0d0a20;
+  border: 1px solid #453a75;
+  border-radius: 10px;
+}
+
+#map-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px 10px;
+  margin: 9px 2px 4px;
+  font-size: 14px;
+  color: #d9cff5;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+
+.legend-player { background: #ffcf5c; box-shadow: 0 0 7px #ffcf5c; }
+.legend-star { color: #ffd700; font-size: 16px; margin-right: 3px; }
+.legend-key { margin-right: 2px; }
+.legend-flask { margin-right: 2px; }
+
+#map-progress-line { margin: 7px 2px 0; font-size: 15px; color: #b7a8e8; }
+#map-progress-value { color: #8ef0c8; font-size: 17px; }
+
+#controls-help, #objective-box {
+  margin-top: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid #3c3270;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #d9cff5;
+}
+
+#controls-help h3, #objective-box h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  letter-spacing: 1.6px;
+  color: #b7a8e8;
+  text-transform: uppercase;
+}
+
+#objective-text { margin: 0; font-size: 15px; color: #fff6dd; line-height: 1.45; }
+
+kbd {
+  background: #2e2660;
+  border: 1px solid #5a4da3;
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  padding: 0 6px;
+  margin-right: 2px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #fff6dd;
+}
+
+/* ---- floating message inside the maze ---- */
+#maze-message {
+  position: absolute;
+  left: 50%;
+  top: 22px;
+  transform: translateX(-50%);
+  background: rgba(16, 12, 38, 0.92);
+  border: 2px solid #ffd97a;
+  color: #fff6dd;
+  font-size: 19px;
+  font-weight: 700;
+  border-radius: 12px;
+  padding: 9px 22px;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6);
+}
+
+/* ---- title and win overlay screens ---- */
+.overlay-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: radial-gradient(640px 420px at 50% 38%, rgba(43, 35, 80, 0.88), rgba(10, 8, 24, 0.94));
+  padding: 26px 40px;
+}
+
+.overlay-screen[hidden] { display: none; }
+
+#game-title, #win-title {
+  margin: 0;
+  font-size: 56px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #ffd97a;
+  text-shadow: 0 0 26px rgba(255, 180, 60, 0.55), 0 4px 0 #7a4d12;
+}
+
+#game-subtitle { font-size: 19px; line-height: 1.55; color: #efe6ff; margin: 14px 0 16px; }
+.gold { color: #ffd97a; }
+
+#title-how-to-play {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px 26px;
+  text-align: left;
+  font-size: 16px;
+  color: #d9cff5;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid #453a75;
+  border-radius: 12px;
+  padding: 14px 20px;
+  margin-bottom: 18px;
+}
+
+#difficulty-row { display: flex; gap: 10px; margin-bottom: 16px; }
+
+.difficulty-button {
+  font-size: 16px;
+  font-weight: 700;
+  color: #d9cff5;
+  background: #241d47;
+  border: 2px solid #453a75;
+  border-radius: 10px;
+  padding: 8px 20px;
+  cursor: pointer;
+}
+
+.difficulty-button.selected { border-color: #ffd97a; color: #ffd97a; background: #372a63; }
+.difficulty-button:hover { border-color: #8a7bd0; }
+
+#start-button, #next-level-button {
+  font-size: 24px;
+  font-weight: 900;
+  color: #3a2403;
+  background: linear-gradient(180deg, #ffe29a, #ffb63c);
+  border: 2px solid #fff0c0;
+  border-radius: 14px;
+  padding: 13px 44px;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #9a6414, 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+#start-button:hover, #next-level-button:hover { filter: brightness(1.07); }
+#start-button:active, #next-level-button:active { transform: translateY(3px); box-shadow: 0 3px 0 #9a6414; }
+
+#title-best-line { margin: 14px 0 0; font-size: 15px; color: #b7a8e8; min-height: 20px; }
+
+#win-stars { font-size: 54px; color: #ffd700; letter-spacing: 12px; text-shadow: 0 0 22px rgba(255, 200, 40, 0.7); margin: 6px 0 10px; }
+#win-stars .dim-star { color: #4a3f7d; text-shadow: none; }
+
+#win-stats { display: flex; gap: 12px; margin-bottom: 14px; }
+
+.win-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid #453a75;
+  border-radius: 12px;
+  padding: 10px 20px;
+  font-size: 15px;
+  color: #b7a8e8;
+}
+
+.win-stat b { font-size: 26px; color: #fff6dd; font-variant-numeric: tabular-nums; }
+
+#win-next-line { font-size: 17px; color: #d9cff5; margin: 0 0 18px; }
+#win-buttons { display: flex; gap: 14px; align-items: center; }
+
+#restart-level-button {
+  font-size: 18px;
+  font-weight: 800;
+  color: #d9cff5;
+  background: #241d47;
+  border: 2px solid #453a75;
+  border-radius: 12px;
+  padding: 12px 26px;
+  cursor: pointer;
+}
+
+#restart-level-button:hover { border-color: #8a7bd0; }
